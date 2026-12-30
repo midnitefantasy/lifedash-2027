@@ -1,0 +1,2218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Personal Dashboard</title>
+
+  <!-- Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#111827',
+            canvas: '#F4F6F8',
+            borderSubtle: '#E8ECEF',
+            indigoBrand: '#4F46E5',
+            emeraldBrand: '#10B981',
+            amberBrand: '#F59E0B'
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif']
+          },
+          boxShadow: {
+            hero: '0 20px 40px -15px rgba(17, 24, 39, 0.35)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      background-color: #F4F6F8;
+      color: #111827;
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Custom sleek scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Custom Range Slider */
+    input[type=range].fintech-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #E2E8F0;
+      outline: none;
+    }
+    input[type=range].fintech-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #111827;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    input[type=range].fintech-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Slide-over drawer animation */
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Card micro-interaction */
+    .bento-card {
+      background: #FFFFFF;
+      border: 1px solid #E8ECEF;
+      border-radius: 18px;
+      box-shadow: 0 2px 10px -2px rgba(17, 24, 39, 0.04);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .bento-card:hover {
+      box-shadow: 0 8px 24px -4px rgba(17, 24, 39, 0.07);
+      border-color: #DDE3E8;
+    }
+
+    /* Celebration Animations */
+    @keyframes cardPopGlow {
+      0% { transform: scale(1); box-shadow: 0 2px 10px -2px rgba(17, 24, 39, 0.04); border-color: #E8ECEF; }
+      35% { transform: scale(1.03); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.28), 0 12px 28px -6px rgba(16, 185, 129, 0.35); border-color: #10B981; }
+      100% { transform: scale(1); box-shadow: 0 2px 10px -2px rgba(17, 24, 39, 0.04); border-color: #E8ECEF; }
+    }
+    .animate-complete-pop {
+      animation: cardPopGlow 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes drawCheck {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    .checkmark-path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 0;
+    }
+    .checkmark-animate {
+      animation: drawCheck 0.35s ease-out forwards;
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 0; transform: translate(-50%, 6px) scale(0.9); }
+      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.05); }
+      80% { opacity: 1; transform: translate(-50%, -26px) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.95); }
+    }
+    .floating-impact-pill {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      animation: floatUpFade 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes barPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.22); }
+    }
+    .animate-bar-pulse {
+      animation: barPulse 0.6s ease-in-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .animate-complete-pop,
+      .checkmark-animate,
+      .floating-impact-pill,
+      .animate-bar-pulse {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="pb-24 lg:pb-10">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Confetti Canvas Overlay -->
+  <canvas id="confetti-canvas" class="fixed inset-0 z-50 pointer-events-none"></canvas>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-borderSubtle">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+        <!-- Brand / Title -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-obsidian text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-obsidian truncate">2027 Personal Dashboard</h1>
+              <span id="sync-badge" class="hidden sm:inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Synced
+              </span>
+            </div>
+            <p class="text-[11px] sm:text-xs font-medium text-slate-500 truncate">Stability • Independence • Wellbeing • Expansion</p>
+          </div>
+        </div>
+
+        <!-- Desktop Segmented Pill Switcher -->
+        <nav class="hidden lg:flex items-center p-1 rounded-full bg-canvas border border-borderSubtle" id="desktop-nav">
+          <button data-tab="overview" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-obsidian shadow-sm">Overview</button>
+          <button data-tab="monthly" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-500 hover:text-obsidian">Monthly</button>
+          <button data-tab="quarterly" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-500 hover:text-obsidian">Quarterly</button>
+          <button data-tab="targets" class="nav-pill px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-500 hover:text-obsidian">Targets</button>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="exportBackupJSON()" title="Export Backup" class="inline-flex items-center gap-1.5 bg-white hover:bg-canvas text-obsidian border border-borderSubtle text-xs font-semibold px-3 py-2 sm:py-2.5 rounded-full shadow-sm transition active:scale-95">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span class="hidden md:inline">Backup</span>
+          </button>
+          <button type="button" onclick="document.getElementById('import-json-input').click()" title="Restore Backup" class="inline-flex items-center gap-1.5 bg-white hover:bg-canvas text-obsidian border border-borderSubtle text-xs font-semibold px-3 py-2 sm:py-2.5 rounded-full shadow-sm transition active:scale-95">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span class="hidden md:inline">Restore</span>
+          </button>
+          <input id="import-json-input" type="file" accept="application/json,.json" onchange="importBackupJSON(event)" class="hidden" />
+          <button onclick="openAddGoalDrawer()" class="inline-flex items-center gap-1.5 bg-obsidian hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-full shadow-sm transition active:scale-95">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Add Goal</span>
+            <span class="sm:hidden">Add</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Pillar Filter Strip -->
+      <div class="pb-3 flex flex-col sm:flex-row sm:items-center gap-2.5">
+        <div class="relative flex-1 max-w-xs">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="search-input" type="text" placeholder="Search goals, notes, impact..." oninput="handleFilterChange()" class="w-full pl-8 pr-3 py-1.5 text-xs font-medium bg-canvas border border-borderSubtle rounded-full focus:outline-none focus:ring-2 focus:ring-obsidian/10 focus:border-slate-300 transition" />
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="pillar-filters">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 space-y-6">
+
+    <!-- Personal Dynamic Date Greeting Banner -->
+    <div id="greeting-banner" class="bento-card px-4 sm:px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-white via-white to-indigo-50/40">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigoBrand flex items-center justify-center shrink-0">
+          <i data-lucide="sun" class="w-4.5 h-4.5"></i>
+        </div>
+        <div class="min-w-0">
+          <p id="greeting-text" class="text-sm sm:text-base font-bold text-obsidian truncate">Hi, Katrina</p>
+          <p id="greeting-date" class="text-xs font-medium text-slate-500 truncate">Loading today's date...</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+        <span id="greeting-countdown-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-obsidian text-white shadow-sm">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span>2027</span>
+        </span>
+        <span id="greeting-clock" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-canvas border border-borderSubtle text-slate-600 tabular-nums">--:--</span>
+      </div>
+    </div>
+
+    <!-- ===================== VIEW: OVERVIEW ===================== -->
+    <section id="view-overview" class="space-y-6">
+      <!-- Top Bento KPI Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <!-- Dark Hero Card -->
+        <div class="rounded-[20px] bg-obsidian text-white p-5 shadow-hero flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-indigoBrand/20 blur-2xl pointer-events-none"></div>
+          <div class="flex items-start justify-between relative z-10">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">2027 Progress Score</span>
+              <div class="flex items-baseline gap-2 mt-1">
+                <span id="hero-overall-pct" class="text-4xl font-extrabold tracking-tight">0%</span>
+                <span id="hero-completed-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">0/0 done</span>
+              </div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
+              <i data-lucide="sparkles" class="w-5 h-5 text-emerald-400"></i>
+            </div>
+          </div>
+
+          <!-- Mini SVG Sparkline -->
+          <div class="my-3 relative z-10">
+            <svg id="hero-sparkline" viewBox="0 0 220 44" class="w-full h-11 overflow-visible">
+              <defs>
+                <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#10B981" stop-opacity="0.35"/>
+                  <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path id="spark-area" fill="url(#sparkGrad)" d="" />
+              <path id="spark-line" fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="" />
+            </svg>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs relative z-10">
+            <span class="text-slate-400 font-medium">Quantifying Impact</span>
+            <span id="hero-impact-score" class="font-bold text-white">0 / 0 pts</span>
+          </div>
+        </div>
+
+        <!-- KPI Card 2: Monthly Take-Home -->
+        <div class="bento-card p-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Monthly Take-Home</span>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-xs font-semibold text-slate-400">Rp</span>
+                <input id="kpi-income-input" type="number" step="0.5" min="0" max="100" onchange="updateQuickMetric('monthlyIncome', this.value)" class="w-16 text-3xl font-extrabold text-obsidian bg-transparent border-b border-dashed border-slate-300 focus:border-indigoBrand focus:outline-none tabular-nums" value="0" />
+                <span class="text-sm font-bold text-slate-500">m</span>
+              </div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigoBrand flex items-center justify-center">
+              <i data-lucide="wallet" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-slate-500 font-medium">Dec Target: Rp15–20m</span>
+              <span id="kpi-income-pill" class="font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">0% of goal</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div id="kpi-income-bar" class="h-full bg-indigoBrand rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Card 3: Savings & Runway -->
+        <div class="bento-card p-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Savings</span>
+              <div class="flex items-center gap-2 mt-1">
+                <span class="text-xs font-semibold text-slate-400">Rp</span>
+                <input id="kpi-savings-input" type="number" step="1" min="0" max="500" onchange="updateQuickMetric('totalSavings', this.value)" class="w-16 text-3xl font-extrabold text-obsidian bg-transparent border-b border-dashed border-slate-300 focus:border-emeraldBrand focus:outline-none tabular-nums" value="0" />
+                <span class="text-sm font-bold text-slate-500">m</span>
+              </div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emeraldBrand flex items-center justify-center">
+              <i data-lucide="piggy-bank" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-2 text-[11px]">
+            <div class="bg-canvas rounded-xl p-2 border border-borderSubtle">
+              <span class="text-slate-500 block">Mo. Savings <span class="text-[9px] text-slate-400">(Dec goal)</span></span>
+              <div class="font-bold text-obsidian flex items-center gap-0.5">
+                Rp<input id="kpi-mosavings-input" type="number" step="0.5" min="0" max="50" onchange="updateQuickMetric('monthlySavings', this.value)" class="w-8 bg-transparent border-b border-dashed border-slate-300 focus:outline-none" value="0" />m
+                <span class="text-[10px] font-normal text-slate-400">/5-6m</span>
+              </div>
+            </div>
+            <div class="bg-canvas rounded-xl p-2 border border-borderSubtle">
+              <span class="text-slate-500 block">Emergency Fund</span>
+              <div class="font-bold text-obsidian flex items-center gap-0.5">
+                <input id="kpi-ef-input" type="number" step="0.5" min="0" max="24" onchange="updateQuickMetric('emergencyMonths', this.value)" class="w-8 bg-transparent border-b border-dashed border-slate-300 focus:outline-none" value="0" />
+                <span class="text-[10px] font-normal text-slate-400">/6 mo</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Card 4: Screen Time & Habits -->
+        <div class="bento-card p-5 flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Screen Time Avg</span>
+              <div class="flex items-center gap-1.5 mt-1">
+                <input id="kpi-screen-input" type="number" step="0.5" min="0" max="24" onchange="updateQuickMetric('screenTime', this.value)" class="w-16 text-3xl font-extrabold text-obsidian bg-transparent border-b border-dashed border-slate-300 focus:border-amberBrand focus:outline-none tabular-nums" value="8.5" />
+                <span class="text-sm font-bold text-slate-500">hrs/day</span>
+              </div>
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amberBrand flex items-center justify-center">
+              <i data-lucide="smartphone" class="w-5 h-5"></i>
+            </div>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-slate-500 font-medium">Target: 4–5 hrs/day</span>
+              <span id="kpi-screen-pill" class="font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700">-3.5h to go</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px] font-semibold text-slate-600 mt-2">
+              <i data-lucide="activity" class="w-3.5 h-3.5 text-emeraldBrand"></i>
+              <span>Fitness / 10K Progress:</span>
+              <span id="kpi-fitness-pct" class="ml-auto text-obsidian font-bold">0%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Monthly-to-Quarterly Rollup Chart -->
+        <div class="bento-card p-5 lg:col-span-7 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-obsidian">Monthly-to-Quarterly Rollup</h2>
+              <p class="text-xs text-slate-500">Monthly goal completion % vs quarterly target pacing</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-canvas border border-borderSubtle text-slate-600">2027</span>
+          </div>
+          <div class="relative flex-1 min-h-[240px]">
+            <canvas id="rollupChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Pillar Impact Balance -->
+        <div class="bento-card p-5 lg:col-span-5 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-obsidian">Pillar Impact Balance</h2>
+              <p class="text-xs text-slate-500">Weighted impact share across 5 life pillars</p>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[240px] flex items-center justify-center">
+            <canvas id="pillarChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Income & Savings Trajectory -->
+      <div class="bento-card p-5 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-obsidian">Income & Savings Actuals (Rp millions)</h2>
+            <p class="text-xs text-slate-500">Log once a month • Only logged months are plotted against your Dec 2027 target lines</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigoBrand"></span> Actual Income</span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emeraldBrand"></span> Cumulative Savings</span>
+            <span class="flex items-center gap-1.5 text-slate-400"><span class="w-3 border-t-2 border-dashed border-indigoBrand/60"></span> Rp17.5m Goal</span>
+            <span class="flex items-center gap-1.5 text-slate-400"><span class="w-3 border-t-2 border-dashed border-emeraldBrand/60"></span> Rp40m Goal</span>
+          </div>
+        </div>
+        <div class="relative h-[220px]">
+          <canvas id="financeChart"></canvas>
+        </div>
+
+        <!-- Monthly Actuals Log Grid -->
+        <div class="pt-4 border-t border-borderSubtle">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-xs font-bold text-obsidian">Monthly Actuals Log (Jan–Dec 2027)</h3>
+              <p class="text-[11px] text-slate-500">Enter monthly take-home pay & amount saved in Rp millions (leave blank if not logged yet)</p>
+            </div>
+            <button type="button" onclick="clearMonthlyFinanceLog()" class="text-[11px] font-semibold text-slate-400 hover:text-rose-600 transition">Clear log</button>
+          </div>
+          <div id="monthly-finance-log" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+            <!-- Injected by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Priority Focus List (Top Impact Active Goals) -->
+      <div class="bento-card p-5">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-obsidian">High-Impact Focus Goals</h2>
+            <p class="text-xs text-slate-500">Highest leverage milestones (Impact 8–10) • Click any goal to edit</p>
+          </div>
+          <button onclick="switchTab('quarterly')" class="text-xs font-semibold text-indigoBrand hover:underline">View full roadmap →</button>
+        </div>
+        <div id="overview-focus-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: MONTHLY ===================== -->
+    <section id="view-monthly" class="hidden space-y-5">
+      <!-- Horizontal Month Selector -->
+      <div class="bento-card p-2">
+        <div id="month-selector" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <!-- Jan - Dec pills injected by JS -->
+        </div>
+      </div>
+
+      <!-- Selected Month Summary Banner -->
+      <div class="bento-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 id="monthly-title" class="text-lg font-bold text-obsidian">January 2027</h2>
+            <span id="monthly-quarter-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigoBrand">Q1 • Foundation</span>
+          </div>
+          <p id="monthly-subtitle" class="text-xs text-slate-500 mt-0.5">0 goals scheduled</p>
+        </div>
+        <div class="flex items-center gap-5">
+          <div class="text-right">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Impact Achieved</span>
+            <p id="monthly-impact-text" class="text-sm font-bold text-obsidian">0 / 0 pts</p>
+          </div>
+          <div class="w-14 h-14 relative flex items-center justify-center">
+            <svg class="w-14 h-14 -rotate-90" viewBox="0 0 36 36">
+              <path class="text-slate-100" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+              <path id="monthly-ring-path" class="text-emeraldBrand transition-all duration-500" stroke-width="3.5" stroke-dasharray="0, 100" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            </svg>
+            <span id="monthly-ring-pct" class="absolute text-xs font-extrabold text-obsidian">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Month Goals Grid -->
+      <div id="monthly-goals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: QUARTERLY ===================== -->
+    <section id="view-quarterly" class="hidden space-y-6">
+      <!-- Q1-Q4 Summary Rollup Strip -->
+      <div id="quarter-summary-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Injected by JS -->
+      </div>
+
+      <!-- Quarter Filter Tabs -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="quarter-filter-tabs">
+          <!-- Injected by JS -->
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <label for="quarter-sort-select" class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Sort / Group:</label>
+          <select id="quarter-sort-select" onchange="setQuarterSort(this.value)" class="px-3 py-1.5 text-xs font-semibold bg-white border border-borderSubtle rounded-full focus:outline-none focus:ring-2 focus:ring-obsidian/10">
+            <option value="month">Grouped by Month</option>
+            <option value="impact">Impact Score (High → Low)</option>
+            <option value="status">Status (Incomplete First)</option>
+            <option value="pillar">Category / Pillar</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Month Sub-Filter Pill Bar (directly under quarter selector) -->
+      <div id="quarter-month-subfilter" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <!-- Injected by JS -->
+      </div>
+
+      <!-- Quarterly Goals Container -->
+      <div id="quarterly-goals-container" class="space-y-6">
+        <!-- Grouped by Month / Pillar / Quarter -->
+      </div>
+    </section>
+
+    <!-- ===================== VIEW: TARGETS ===================== -->
+    <section id="view-targets" class="hidden space-y-5">
+      <div class="bento-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-obsidian">December 2027 Key Measurable Targets</h2>
+          <p class="text-xs text-slate-500">These are targets to work towards, not pass/fail conditions. Update values inline anytime.</p>
+        </div>
+        <span class="text-xs font-semibold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 self-start sm:self-auto">11 Core Targets</span>
+      </div>
+
+      <div id="targets-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+    <!-- ===================== 4-THEME BOTTOM STRIP ===================== -->
+    <section class="pt-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500">What Matters Most in 2027 — Core Themes</h2>
+      </div>
+      <div id="themes-strip" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Injected by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-borderSubtle px-2 py-2 flex items-center justify-around">
+    <button data-tab="overview" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-obsidian">
+      <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Overview</span>
+    </button>
+    <button data-tab="monthly" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400">
+      <i data-lucide="calendar-days" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Monthly</span>
+    </button>
+    <button data-tab="quarterly" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400">
+      <i data-lucide="layers" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Quarterly</span>
+    </button>
+    <button data-tab="targets" class="mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400">
+      <i data-lucide="target" class="w-5 h-5"></i>
+      <span class="text-[10px] font-semibold">Targets</span>
+    </button>
+  </nav>
+
+  <!-- ===================== SLIDE-OVER GOAL EDITOR DRAWER ===================== -->
+  <div id="goal-drawer-backdrop" onclick="closeGoalDrawer()" class="drawer-backdrop fixed inset-0 z-40 bg-obsidian/40 backdrop-blur-[2px] opacity-0 pointer-events-none"></div>
+  <aside id="goal-drawer-panel" class="drawer-panel fixed top-0 right-0 bottom-0 z-50 w-full max-w-md bg-white shadow-2xl border-l border-borderSubtle transform translate-x-full flex flex-col">
+    <div class="px-6 py-4 border-b border-borderSubtle flex items-center justify-between">
+      <div>
+        <h3 id="drawer-title" class="text-base font-bold text-obsidian">Edit Goal</h3>
+        <p class="text-[11px] text-slate-500">Changes recalculate dashboard scores in real time</p>
+      </div>
+      <button onclick="closeGoalDrawer()" class="p-2 rounded-full hover:bg-canvas text-slate-500 transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <form id="goal-form" onsubmit="saveGoalFromDrawer(event)" class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+      <input type="hidden" id="edit-goal-id" />
+
+      <div>
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Goal Title</label>
+        <input id="edit-title" type="text" required class="w-full px-3.5 py-2.5 text-sm font-medium bg-canvas border border-borderSubtle rounded-xl focus:outline-none focus:ring-2 focus:ring-obsidian/10" placeholder="e.g. Secure stable employment..." />
+      </div>
+
+      <div>
+        <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Description / Notes</label>
+        <textarea id="edit-description" rows="2" class="w-full px-3.5 py-2 text-sm bg-canvas border border-borderSubtle rounded-xl focus:outline-none focus:ring-2 focus:ring-obsidian/10" placeholder="Add context, links, or next steps..."></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Pillar</label>
+          <select id="edit-pillar" class="w-full px-3 py-2 text-xs font-semibold bg-canvas border border-borderSubtle rounded-xl focus:outline-none">
+            <option value="Career & Education">Career & Education</option>
+            <option value="Financial Health">Financial Health</option>
+            <option value="Mental & Emotional Health">Mental & Emotional Health</option>
+            <option value="Relationships">Relationships</option>
+            <option value="Physical Health & Lifestyle">Physical Health & Lifestyle</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Theme</label>
+          <select id="edit-theme" class="w-full px-3 py-2 text-xs font-semibold bg-canvas border border-borderSubtle rounded-xl focus:outline-none">
+            <option value="01 Stability">01 Stability</option>
+            <option value="02 Independence">02 Independence</option>
+            <option value="03 Personal wellbeing">03 Personal wellbeing</option>
+            <option value="04 Expansion">04 Expansion</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Quarter</label>
+          <select id="edit-quarter" onchange="syncMonthWithQuarter()" class="w-full px-3 py-2 text-xs font-semibold bg-canvas border border-borderSubtle rounded-xl focus:outline-none">
+            <option value="Q1">Q1</option>
+            <option value="Q2">Q2</option>
+            <option value="Q3">Q3</option>
+            <option value="Q4">Q4</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Month</label>
+          <select id="edit-month" class="w-full px-3 py-2 text-xs font-semibold bg-canvas border border-borderSubtle rounded-xl focus:outline-none">
+            <option value="0">Jan</option><option value="1">Feb</option><option value="2">Mar</option>
+            <option value="3">Apr</option><option value="4">May</option><option value="5">Jun</option>
+            <option value="6">Jul</option><option value="7">Aug</option><option value="8">Sep</option>
+            <option value="9">Oct</option><option value="10">Nov</option><option value="11">Dec</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Status</label>
+          <select id="edit-status" onchange="syncProgressFromStatus()" class="w-full px-3 py-2 text-xs font-semibold bg-canvas border border-borderSubtle rounded-xl focus:outline-none">
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="At Risk">At Risk</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Progress Slider -->
+      <div class="bg-canvas p-4 rounded-xl border border-borderSubtle space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-600">Progress %</label>
+          <span id="edit-progress-display" class="text-sm font-extrabold text-obsidian">0%</span>
+        </div>
+        <input id="edit-progress" type="range" min="0" max="100" step="5" value="0" oninput="document.getElementById('edit-progress-display').textContent = this.value + '%'" class="w-full fintech-slider" />
+      </div>
+
+      <!-- Quantifying Impact Section -->
+      <div class="bg-indigo-50/50 p-4 rounded-xl border border-indigo-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-bold uppercase tracking-wider text-indigoBrand flex items-center gap-1.5">
+            <i data-lucide="zap" class="w-3.5 h-3.5"></i> Quantifying Impact Score (1–10)
+          </label>
+          <span id="edit-impact-display" class="text-sm font-extrabold text-indigoBrand">8</span>
+        </div>
+        <input id="edit-impact" type="range" min="1" max="10" step="1" value="8" oninput="document.getElementById('edit-impact-display').textContent = this.value" class="w-full fintech-slider" />
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Impact Note</label>
+          <input id="edit-impact-note" type="text" class="w-full px-3 py-2 text-xs bg-white border border-indigo-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigoBrand/20" placeholder="e.g., +Rp10–13m/mo income, -2h screen time" />
+        </div>
+      </div>
+
+      <!-- Optional Quantitative Metric Tracking -->
+      <div class="bg-canvas p-4 rounded-xl border border-borderSubtle space-y-2">
+        <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-500">Quantitative Metric (Optional)</span>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="text-[10px] text-slate-500">Current</label>
+            <input id="edit-metric-current" type="number" step="0.1" class="w-full px-2.5 py-1.5 text-xs bg-white border border-borderSubtle rounded-lg" placeholder="0" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-500">Target</label>
+            <input id="edit-metric-target" type="number" step="0.1" class="w-full px-2.5 py-1.5 text-xs bg-white border border-borderSubtle rounded-lg" placeholder="10" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-500">Unit</label>
+            <input id="edit-metric-unit" type="text" class="w-full px-2.5 py-1.5 text-xs bg-white border border-borderSubtle rounded-lg" placeholder="hrs, Rp m" />
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center justify-between gap-3">
+        <button type="button" id="delete-goal-btn" onclick="deleteGoalFromDrawer()" class="hidden px-4 py-2.5 rounded-xl text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 transition">Delete</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeGoalDrawer()" class="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 bg-canvas hover:bg-slate-200 transition">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-semibold text-white bg-obsidian hover:bg-slate-800 transition shadow-sm">Save Goal</button>
+        </div>
+      </div>
+    </form>
+  </aside>
+
+  <!-- Firebase + App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Constants & Meta
+    const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const FULL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const QUARTER_LABELS = {
+      Q1: 'Foundation',
+      Q2: 'Build momentum',
+      Q3: 'Growth',
+      Q4: 'Consolidation'
+    };
+
+    const PILLAR_COLORS = {
+      'Career & Education': { hex: '#4F46E5', bg: 'bg-indigo-50', text: 'text-indigo-700', dot: 'bg-indigo-500' },
+      'Financial Health': { hex: '#10B981', bg: 'bg-emerald-50', text: 'text-emerald-700', dot: 'bg-emerald-500' },
+      'Mental & Emotional Health': { hex: '#F59E0B', bg: 'bg-amber-50', text: 'text-amber-700', dot: 'bg-amber-500' },
+      'Relationships': { hex: '#F43F5E', bg: 'bg-rose-50', text: 'text-rose-700', dot: 'bg-rose-500' },
+      'Physical Health & Lifestyle': { hex: '#0EA5E9', bg: 'bg-sky-50', text: 'text-sky-700', dot: 'bg-sky-500' }
+    };
+
+    const STATUS_STYLES = {
+      'Not Started': 'bg-slate-100 text-slate-600',
+      'In Progress': 'bg-indigo-50 text-indigo-700',
+      'Completed': 'bg-emerald-50 text-emerald-700',
+      'At Risk': 'bg-rose-50 text-rose-700'
+    };
+
+    // Pre-populated 2027 Roadmap Goals
+    const DEFAULT_GOALS = [
+      // Q1 — Foundation
+      { id: 'q1-c1', title: 'Finalise target roles in customer insights, UX/CX research and business strategy', description: 'Define ideal role scope, seniority, and target companies.', pillar: 'Career & Education', theme: '01 Stability', quarter: 'Q1', month: 0, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Clear job search direction' },
+      { id: 'q1-c2', title: 'Update CV, LinkedIn and portfolio', description: 'Tailor storytelling around measurable research and strategy outcomes.', pillar: 'Career & Education', theme: '01 Stability', quarter: 'Q1', month: 0, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Higher recruiter response rate' },
+      { id: 'q1-c3', title: 'Apply consistently to local and international jobs', description: 'Weekly application cadence focusing on quality over volume.', pillar: 'Career & Education', theme: '01 Stability', quarter: 'Q1', month: 1, status: 'Not Started', progress: 0, impact: 9, impactNote: 'Pipeline toward Rp10–13m offer' },
+      { id: 'q1-c4', title: "Finalise master's programmes and scholarship shortlist", description: 'Prioritise fully funded opportunities aligned with career goals.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q1', month: 0, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Structured overseas pathway' },
+      { id: 'q1-c5', title: 'Check eligibility, deadlines, IELTS/GMAT requirements and application documents', description: 'Map every deadline into calendar and list required referees.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q1', month: 1, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Zero missed scholarship deadlines' },
+      { id: 'q1-c6', title: 'Start one relevant course in research or strategy', description: 'Refresh quantitative/commercial strategy toolkit.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q1', month: 2, status: 'Not Started', progress: 0, impact: 6, impactNote: 'Portfolio & interview edge' },
+      { id: 'q1-f1', title: 'Track actual monthly expenses and establish a realistic budget', description: 'Categorise essential vs discretionary spending.', pillar: 'Financial Health', theme: '01 Stability', quarter: 'Q1', month: 0, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Full cashflow visibility' },
+      { id: 'q1-f2', title: 'Calculate moving-out costs, including accommodation suitable for Kaisar', description: 'Factor deposit, utilities, internet, and pet-friendly needs.', pillar: 'Financial Health', theme: '02 Independence', quarter: 'Q1', month: 1, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Realistic move-out target number' },
+      { id: 'q1-f3', title: 'Avoid unnecessary spending while income is unstable', description: 'Pause non-essential purchases and subscriptions.', pillar: 'Financial Health', theme: '01 Stability', quarter: 'Q1', month: 2, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Extends financial runway' },
+      { id: 'q1-m1', title: 'Track anxiety and overthinking triggers', description: 'Quick daily journal note on patterns and stressors.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q1', month: 0, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Early emotional awareness' },
+      { id: 'q1-m2', title: 'Build a routine to manage rumination', description: 'Time-boxed worry period, grounding walks, or mindfulness.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q1', month: 1, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Less mental fatigue' },
+      { id: 'q1-m3', title: 'Gradually reduce screen time from 8–9 hours', description: 'Use app limits and phone-free morning/evening blocks.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q1', month: 2, status: 'Not Started', progress: 0, impact: 7, impactNote: '-2 hrs daily screen time', metricCurrent: 8.5, metricTarget: 6.5, metricUnit: 'hrs' },
+      { id: 'q1-m4', title: 'Explore affordable professional support', description: 'Shortlist accessible therapists or counseling platforms.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q1', month: 2, status: 'Not Started', progress: 0, impact: 6, impactNote: 'Structured support system' },
+      { id: 'q1-r1', title: 'Evaluate romantic relationship progress by end of February', description: 'Honest checkpoint on mutual effort and emotional safety.', pillar: 'Relationships', theme: '03 Personal wellbeing', quarter: 'Q1', month: 1, status: 'Not Started', progress: 0, impact: 9, impactNote: 'Major emotional clarity' },
+      { id: 'q1-r2', title: 'Observe actions rather than promises', description: 'Anchor decisions in consistent, observable behaviour.', pillar: 'Relationships', theme: '03 Personal wellbeing', quarter: 'Q1', month: 0, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Grounded expectations' },
+      { id: 'q1-r3', title: 'Clarify boundaries and non-negotiables', description: 'Write down what healthy respect looks like.', pillar: 'Relationships', theme: '03 Personal wellbeing', quarter: 'Q1', month: 1, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Protects peace of mind' },
+      { id: 'q1-r4', title: 'Reconnect with friends where effort is mutual', description: 'Send a few thoughtful check-in messages.', pillar: 'Relationships', theme: '03 Personal wellbeing', quarter: 'Q1', month: 2, status: 'Not Started', progress: 0, impact: 6, impactNote: 'Stronger support circle' },
+      { id: 'q1-p1', title: 'Maintain gym 2–3 times per week', description: 'Consistent strength sessions for energy and mood.', pillar: 'Physical Health & Lifestyle', theme: '03 Personal wellbeing', quarter: 'Q1', month: 0, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Physical baseline & mood boost' },
+      { id: 'q1-p2', title: 'Start or resume a manageable running routine', description: 'Easy pace 1–2x weekly to rebuild endurance.', pillar: 'Physical Health & Lifestyle', theme: '03 Personal wellbeing', quarter: 'Q1', month: 1, status: 'Not Started', progress: 0, impact: 6, impactNote: 'Foundation for 10K goal' },
+
+      // Q2 — Build momentum
+      { id: 'q2-c1', title: 'Target securing stable employment with Rp10–13m take-home', description: 'Convert interview pipeline into a strong signed offer.', pillar: 'Career & Education', theme: '01 Stability', quarter: 'Q2', month: 4, status: 'Not Started', progress: 0, impact: 10, impactNote: '+Rp10–13m/mo stable income', metricCurrent: 0, metricTarget: 13, metricUnit: 'Rp m' },
+      { id: 'q2-c2', title: 'Continue applications and interview preparation', description: 'Case study drills and behavioural story bank.', pillar: 'Career & Education', theme: '01 Stability', quarter: 'Q2', month: 3, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Higher offer conversion' },
+      { id: 'q2-c3', title: "Submit master's and scholarship applications with relevant deadlines", description: 'Polish essays, SOPs, and recommendation letters.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q2', month: 4, status: 'Not Started', progress: 0, impact: 10, impactNote: 'Funded overseas study shot' },
+      { id: 'q2-c4', title: 'Prepare for scholarship interviews and assessments', description: 'Mock interviews with clear narrative and impact.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q2', month: 5, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Interview readiness' },
+      { id: 'q2-c5', title: 'Develop customer research and commercial strategy skills', description: 'Apply frameworks to real-world case exercises.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q2', month: 5, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Stronger senior positioning' },
+      { id: 'q2-f1', title: 'Start automatic savings once employed', description: 'Pay yourself first immediately on payday.', pillar: 'Financial Health', theme: '02 Independence', quarter: 'Q2', month: 4, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Automated wealth building' },
+      { id: 'q2-f2', title: 'Build a dedicated moving-out fund', description: 'Separate account for deposit and initial setup.', pillar: 'Financial Health', theme: '02 Independence', quarter: 'Q2', month: 5, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Move-out ready buffer' },
+      { id: 'q2-f3', title: 'Research housing within Rp3–4m monthly, including utilities and internet', description: 'Shortlist safe, pet-friendly neighborhoods for Kaisar.', pillar: 'Financial Health', theme: '02 Independence', quarter: 'Q2', month: 3, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Sustainable housing shortlist' },
+      { id: 'q2-f4', title: 'Review insurance options', description: 'Ensure essential health and safety coverage.', pillar: 'Financial Health', theme: '01 Stability', quarter: 'Q2', month: 5, status: 'Not Started', progress: 0, impact: 6, impactNote: 'Risk protection' },
+      { id: 'q2-m1', title: 'Practise communicating needs and boundaries calmly', description: 'Direct, kind, and non-defensive phrasing.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q2', month: 3, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Healthier daily interactions' },
+      { id: 'q2-m2', title: "Reduce emotional dependence on other people's reactions", description: 'Self-validation and pause before reacting.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q2', month: 4, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Greater emotional resilience' },
+      { id: 'q2-m3', title: 'Establish healthier screen-time habits', description: 'Step down daily average toward 5.5 hours.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q2', month: 5, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Stepping down to 5.5 hrs/day', metricCurrent: 6.5, metricTarget: 5.5, metricUnit: 'hrs' },
+      { id: 'q2-m4', title: 'Make time for enjoyable activities outside work and job applications', description: 'Protect weekends for rest and hobbies.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q2', month: 4, status: 'Not Started', progress: 0, impact: 6, impactNote: 'Prevents burnout' },
+      { id: 'q2-r1', title: 'Make relationship decisions based on compatibility and observed behaviour', description: 'Follow through on February evaluation.', pillar: 'Relationships', theme: '03 Personal wellbeing', quarter: 'Q2', month: 3, status: 'Not Started', progress: 0, impact: 9, impactNote: 'Long-term emotional alignment' },
+      { id: 'q2-r2', title: 'Strengthen boundaries with family where needed', description: 'Balance care with personal autonomy.', pillar: 'Relationships', theme: '02 Independence', quarter: 'Q2', month: 4, status: 'Not Started', progress: 0, impact: 8, impactNote: 'More breathing room' },
+      { id: 'q2-r3', title: 'Reconnect with friends and initiate social plans', description: 'Host or suggest casual catch-ups.', pillar: 'Relationships', theme: '03 Personal wellbeing', quarter: 'Q2', month: 5, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Active social rhythm' },
+      { id: 'q2-p1', title: 'Maintain gym and running routine', description: 'Keep consistency through busy application season.', pillar: 'Physical Health & Lifestyle', theme: '03 Personal wellbeing', quarter: 'Q2', month: 3, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Sustained energy' },
+      { id: 'q2-p2', title: 'Explore a recurring social or hobby community', description: 'Try a running club, creative workshop, or meetup.', pillar: 'Physical Health & Lifestyle', theme: '04 Expansion', quarter: 'Q2', month: 5, status: 'Not Started', progress: 0, impact: 6, impactNote: 'Organic new connections' },
+
+      // Q3 — Growth
+      { id: 'q3-c1', title: 'Deliver measurable achievements in your job, if employed', description: 'Document wins, metrics, and stakeholder feedback.', pillar: 'Career & Education', theme: '01 Stability', quarter: 'Q3', month: 6, status: 'Not Started', progress: 0, impact: 9, impactNote: 'Leverage for Rp15–20m step-up' },
+      { id: 'q3-c2', title: 'Complete one relevant certification', description: 'Finish course started in Q1/Q2 with credential.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q3', month: 7, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Verified expertise' },
+      { id: 'q3-c3', title: 'Build a portfolio case study based on customer insights or business strategy', description: 'Publish structured problem-to-impact write-up.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q3', month: 7, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Attracts higher-tier roles' },
+      { id: 'q3-c4', title: 'Follow up on scholarship applications and prepare for interviews', description: 'Track statuses and stay interview-sharp.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q3', month: 8, status: 'Not Started', progress: 0, impact: 9, impactNote: 'Keeps study pathway active' },
+      { id: 'q3-c5', title: 'Explore international projects and opportunities', description: 'Network with global teams or remote roles.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q3', month: 8, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Expands global career options' },
+      { id: 'q3-f1', title: 'Assess whether moving out is financially sustainable', description: 'Run numbers against actual income and savings.', pillar: 'Financial Health', theme: '02 Independence', quarter: 'Q3', month: 6, status: 'Not Started', progress: 0, impact: 9, impactNote: 'Go/no-go independence decision' },
+      { id: 'q3-f2', title: 'Continue building emergency savings', description: 'Steadily grow runway toward 6 months.', pillar: 'Financial Health', theme: '01 Stability', quarter: 'Q3', month: 7, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Financial peace of mind' },
+      { id: 'q3-f3', title: 'Start a dedicated Europe travel fund if finances allow', description: 'Small automatic contribution only after core savings.', pillar: 'Financial Health', theme: '04 Expansion', quarter: 'Q3', month: 8, status: 'Not Started', progress: 0, impact: 6, impactNote: 'Guilt-free travel savings' },
+      { id: 'q3-f4', title: 'Review actual savings against your budget', description: 'Spot leaks and rebalance allocations.', pillar: 'Financial Health', theme: '02 Independence', quarter: 'Q3', month: 6, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Keeps savings rate on track' },
+      { id: 'q3-m1', title: 'Strengthen coping mechanisms for anxiety and overthinking', description: 'Refine what works best under real stress.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q3', month: 6, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Calmer baseline' },
+      { id: 'q3-m2', title: 'Reduce passive scrolling', description: 'Replace mindless scrolling with reading or movement.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q3', month: 7, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Better focus & sleep' },
+      { id: 'q3-m3', title: 'Build a more consistent social routine', description: 'Regular bi-weekly catch-ups or group activities.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q3', month: 8, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Reduces isolation' },
+      { id: 'q3-m4', title: 'Consider professional support if needed', description: 'Book check-in sessions when helpful.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q3', month: 8, status: 'Not Started', progress: 0, impact: 6, impactNote: 'Proactive mental care' },
+      { id: 'q3-r1', title: 'Join recurring social activities', description: 'Show up consistently to build familiarity.', pillar: 'Relationships', theme: '03 Personal wellbeing', quarter: 'Q3', month: 6, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Widens dependable circle' },
+      { id: 'q3-r2', title: 'Meet people through running, diving, creative or professional communities', description: 'Engage in shared-interest spaces.', pillar: 'Relationships', theme: '04 Expansion', quarter: 'Q3', month: 7, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Values-aligned friendships' },
+      { id: 'q3-r3', title: 'Nurture promising friendships', description: 'Invest time in reciprocal, energizing people.', pillar: 'Relationships', theme: '03 Personal wellbeing', quarter: 'Q3', month: 8, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Deepens close circle' },
+      { id: 'q3-p1', title: 'Work towards a 10K running goal if physically appropriate', description: 'Gradual weekly mileage build-up.', pillar: 'Physical Health & Lifestyle', theme: '04 Expansion', quarter: 'Q3', month: 8, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Major fitness milestone', metricCurrent: 0, metricTarget: 10, metricUnit: 'km' },
+      { id: 'q3-p2', title: 'Resume diving lessons with qualified instruction if ready', description: 'Safe refresher with certified instructor.', pillar: 'Physical Health & Lifestyle', theme: '04 Expansion', quarter: 'Q3', month: 7, status: 'Not Started', progress: 0, impact: 6, impactNote: 'Joyful skill expansion' },
+
+      // Q4 — Consolidation
+      { id: 'q4-c1', title: 'Work towards Rp15–20m monthly take-home income, if achievable', description: 'Negotiation, promotion, or higher-tier opportunity.', pillar: 'Career & Education', theme: '02 Independence', quarter: 'Q4', month: 10, status: 'Not Started', progress: 0, impact: 10, impactNote: 'Target income aspiration', metricCurrent: 0, metricTarget: 20, metricUnit: 'Rp m' },
+      { id: 'q4-c2', title: 'Review career growth and opportunities for 2028', description: 'Plan next skills, leadership scope, or move.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q4', month: 11, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Clear 2028 trajectory' },
+      { id: 'q4-c3', title: "Aim to secure a fully funded master's offer or strong application pipeline", description: 'Evaluate final offers or strengthen next intake.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q4', month: 10, status: 'Not Started', progress: 0, impact: 10, impactNote: 'Life-changing overseas option' },
+      { id: 'q4-c4', title: 'Compare university offers based on funding, programme quality and career outcomes', description: 'Objective decision matrix for ROI and wellbeing.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q4', month: 11, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Smart long-term choice' },
+      { id: 'q4-c5', title: 'Complete a second portfolio project if capacity allows', description: 'Showcase strategic maturity across domains.', pillar: 'Career & Education', theme: '04 Expansion', quarter: 'Q4', month: 9, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Stronger market value' },
+      { id: 'q4-f1', title: 'Work towards Rp5–6m monthly savings if income supports it', description: 'Lock in high savings rate.', pillar: 'Financial Health', theme: '02 Independence', quarter: 'Q4', month: 10, status: 'Not Started', progress: 0, impact: 9, impactNote: 'Rp5–6m/mo wealth velocity', metricCurrent: 0, metricTarget: 6, metricUnit: 'Rp m' },
+      { id: 'q4-f2', title: 'Aim for Rp30–50m in savings, subject to employment and moving costs', description: 'Annual net savings milestone.', pillar: 'Financial Health', theme: '02 Independence', quarter: 'Q4', month: 11, status: 'Not Started', progress: 0, impact: 10, impactNote: 'Rp30–50m capital base', metricCurrent: 0, metricTarget: 50, metricUnit: 'Rp m' },
+      { id: 'q4-f3', title: 'Continue building a six-month emergency fund', description: 'Core safety net for total independence.', pillar: 'Financial Health', theme: '01 Stability', quarter: 'Q4', month: 9, status: 'Not Started', progress: 0, impact: 9, impactNote: '6-month full runway', metricCurrent: 0, metricTarget: 6, metricUnit: 'mo' },
+      { id: 'q4-f4', title: 'Review whether two international trips were financially feasible', description: 'Celebrate wins responsibly without debt.', pillar: 'Financial Health', theme: '04 Expansion', quarter: 'Q4', month: 11, status: 'Not Started', progress: 0, impact: 6, impactNote: 'Balanced lifestyle reward' },
+      { id: 'q4-m1', title: 'Aim for 4–5 hours daily screen time', description: 'Lock in sustainable digital boundaries.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q4', month: 11, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Target 4–5 hrs/day achieved', metricCurrent: 8.5, metricTarget: 4.5, metricUnit: 'hrs' },
+      { id: 'q4-m2', title: 'Review emotional wellbeing and confidence', description: 'Reflect on growth across the year.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q4', month: 10, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Self-trust & perspective' },
+      { id: 'q4-m3', title: 'Maintain routines that support sleep, focus and happiness', description: 'Protect core daily anchors.', pillar: 'Mental & Emotional Health', theme: '03 Personal wellbeing', quarter: 'Q4', month: 9, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Sustainable life rhythm' },
+      { id: 'q4-r1', title: 'Aim for 2–4 dependable friendships', description: 'Quality over quantity in your inner circle.', pillar: 'Relationships', theme: '03 Personal wellbeing', quarter: 'Q4', month: 11, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Strong emotional safety net', metricCurrent: 0, metricTarget: 4, metricUnit: 'friends' },
+      { id: 'q4-r2', title: 'Maintain reciprocal relationships', description: 'Prioritise mutual respect and effort.', pillar: 'Relationships', theme: '03 Personal wellbeing', quarter: 'Q4', month: 9, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Energizing connections' },
+      { id: 'q4-r3', title: 'Review romantic and family relationships based on how they affect your wellbeing', description: 'Annual honest relational audit.', pillar: 'Relationships', theme: '03 Personal wellbeing', quarter: 'Q4', month: 10, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Protects 2028 peace' },
+      { id: 'q4-p1', title: 'Maintain fitness habits', description: 'Keep gym & running as permanent lifestyle.', pillar: 'Physical Health & Lifestyle', theme: '03 Personal wellbeing', quarter: 'Q4', month: 9, status: 'Not Started', progress: 0, impact: 7, impactNote: 'Long-term health compounding' },
+      { id: 'q4-p2', title: 'Review moving-out progress and lifestyle independence', description: 'Reflect on home setup with Kaisar.', pillar: 'Physical Health & Lifestyle', theme: '02 Independence', quarter: 'Q4', month: 10, status: 'Not Started', progress: 0, impact: 8, impactNote: 'Autonomous living' },
+      { id: 'q4-p3', title: 'Plan 2028 travel and personal development', description: 'Set exciting horizons for next year.', pillar: 'Physical Health & Lifestyle', theme: '04 Expansion', quarter: 'Q4', month: 11, status: 'Not Started', progress: 0, impact: 6, impactNote: 'Fresh 2028 momentum' }
+    ];
+
+    const DEFAULT_TARGETS = [
+      { id: 't-emp', area: 'Employment', aspiration: 'Stable job or viable funded-study pathway', current: 'Searching', target: 'Secured', progress: 0, type: 'text' },
+      { id: 't-inc', area: 'Monthly income', aspiration: 'Rp15–20m take-home aspiration', current: 0, target: 17.5, unit: 'Rp m', type: 'number' },
+      { id: 't-mas', area: "Master's", aspiration: 'Fully funded offer or strong applications for next intake', current: 'Shortlisting', target: 'Offer / Pipeline', progress: 0, type: 'text' },
+      { id: 't-msav', area: 'Monthly savings', aspiration: 'Rp5–6m when financially feasible', current: 0, target: 5.5, unit: 'Rp m', type: 'number' },
+      { id: 't-tsav', area: 'Total savings', aspiration: 'Rp30–50m aspiration', current: 0, target: 40, unit: 'Rp m', type: 'number' },
+      { id: 't-ef', area: 'Emergency fund', aspiration: '6 months of essential expenses', current: 0, target: 6, unit: 'months', type: 'number' },
+      { id: 't-house', area: 'Housing', aspiration: 'Move out sustainably, with accommodation for Kaisar', current: 'Planning', target: 'Moved out', progress: 0, type: 'text' },
+      { id: 't-scr', area: 'Screen time', aspiration: '4–5 hours/day', current: 8.5, target: 4.5, unit: 'hrs/day', inverse: true, type: 'number' },
+      { id: 't-fri', area: 'Friendships', aspiration: '2–4 dependable close friends', current: 1, target: 3, unit: 'friends', type: 'number' },
+      { id: 't-fit', area: 'Fitness', aspiration: 'Consistent gym and running; work towards 10K', current: 0, target: 10, unit: 'km', type: 'number' },
+      { id: 't-trv', area: 'Travel', aspiration: 'Up to 2 international trips, subject to finances', current: 0, target: 2, unit: 'trips', type: 'number' }
+    ];
+
+    const DEFAULT_METRICS = {
+      monthlyIncome: 0,
+      monthlySavings: 0,
+      totalSavings: 0,
+      emergencyMonths: 0,
+      screenTime: 8.5
+    };
+
+    const DEFAULT_MONTHLY_FINANCE = MONTHS.map(() => ({
+      income: null,
+      savings: null
+    }));
+
+    // App State
+    let state = {
+      goals: structuredClone(DEFAULT_GOALS),
+      targets: structuredClone(DEFAULT_TARGETS),
+      metrics: structuredClone(DEFAULT_METRICS),
+      monthlyFinance: structuredClone(DEFAULT_MONTHLY_FINANCE),
+      activeTab: 'overview',
+      selectedMonth: 0, // Jan
+      selectedQuarter: 'ALL',
+      selectedQuarterMonth: 'ALL', // 'ALL' or 0-11
+      quarterSort: 'month', // 'month' | 'impact' | 'status' | 'pillar'
+      pillarFilter: 'All',
+      searchQuery: ''
+    };
+
+    // Chart Instances
+    let rollupChart = null;
+    let pillarChart = null;
+    let financeChart = null;
+
+    // Firebase State
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let saveTimer = null;
+    let storageAvailable = true;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'personal-dashboard-2027';
+
+    function checkLocalStorage() {
+      try {
+        const testKey = '__dash2027_test__';
+        localStorage.setItem(testKey, '1');
+        localStorage.removeItem(testKey);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    // Initialize Firebase gracefully
+    async function initFirebase() {
+      const badge = document.getElementById('sync-badge');
+      storageAvailable = checkLocalStorage();
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          onAuthStateChanged(auth, (user) => {
+            if (!user) return;
+            currentUser = user;
+            const docRef = doc(db, 'artifacts', appId, 'users', user.uid, 'dashboard2027', 'main');
+            onSnapshot(docRef, (snap) => {
+              if (snap.exists()) {
+                const data = snap.data();
+                if (Array.isArray(data.goals) && data.goals.length > 0) state.goals = data.goals;
+                if (Array.isArray(data.targets) && data.targets.length > 0) state.targets = data.targets;
+                if (data.metrics) state.metrics = { ...DEFAULT_METRICS, ...data.metrics };
+                if (Array.isArray(data.monthlyFinance) && data.monthlyFinance.length === 12) {
+                  state.monthlyFinance = data.monthlyFinance;
+                }
+                renderAll();
+              } else {
+                persistState();
+              }
+              if (badge) {
+                badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Cloud Synced`;
+                badge.classList.remove('hidden');
+              }
+            }, (err) => {
+              console.warn('Firestore snapshot error:', err);
+            });
+          });
+        } else {
+          // Local browser fallback
+          loadFromLocal();
+          if (badge) {
+            if (storageAvailable) {
+              badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local Mode`;
+            } else {
+              badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Storage Blocked — Use Backup`;
+              showToast('Browser blocked saving in this embed. Use Backup/Restore.', 'error');
+            }
+            badge.classList.remove('hidden');
+          }
+        }
+      } catch (err) {
+        console.warn('Firebase init fallback to local:', err);
+        loadFromLocal();
+        if (badge) {
+          badge.innerHTML = storageAvailable
+            ? `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> Local Mode`
+            : `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Storage Blocked — Use Backup`;
+          badge.classList.remove('hidden');
+        }
+      }
+    }
+
+    // Load state from localStorage
+    function loadFromLocal() {
+      try {
+        const raw = localStorage.getItem('dashboard_2027_state');
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.goals) && data.goals.length > 0) state.goals = data.goals;
+        if (Array.isArray(data.targets) && data.targets.length > 0) state.targets = data.targets;
+        if (data.metrics) state.metrics = { ...DEFAULT_METRICS, ...data.metrics };
+        if (Array.isArray(data.monthlyFinance) && data.monthlyFinance.length === 12) {
+          state.monthlyFinance = data.monthlyFinance;
+        }
+      } catch (e) {
+        storageAvailable = false;
+        console.warn('localStorage load failed:', e);
+      }
+    }
+
+    function persistState(immediate = false) {
+      // Save local immediately for zero-latency feel
+      try {
+        localStorage.setItem('dashboard_2027_state', JSON.stringify({
+          goals: state.goals,
+          targets: state.targets,
+          metrics: state.metrics,
+          monthlyFinance: state.monthlyFinance
+        }));
+      } catch (e) {
+        storageAvailable = false;
+        const badge = document.getElementById('sync-badge');
+        if (badge) {
+          badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Storage Blocked — Use Backup`;
+          badge.classList.remove('hidden');
+        }
+      }
+
+      // Firestore sync
+      if (db && currentUser) {
+        clearTimeout(saveTimer);
+        const writeFn = async () => {
+          try {
+            const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'dashboard2027', 'main');
+            await setDoc(docRef, {
+              goals: state.goals,
+              targets: state.targets,
+              metrics: state.metrics,
+              monthlyFinance: state.monthlyFinance,
+              updatedAt: new Date().toISOString()
+            });
+          } catch (e) {
+            console.warn('Firestore save failed:', e);
+          }
+        };
+        if (immediate) writeFn();
+        else saveTimer = setTimeout(writeFn, 350);
+      }
+    }
+
+    // Export / Import JSON Backup (works reliably even inside Google Sites iframes)
+    window.exportBackupJSON = function() {
+      const dataStr = JSON.stringify({
+        goals: state.goals,
+        targets: state.targets,
+        metrics: state.metrics,
+        monthlyFinance: state.monthlyFinance,
+        exportedAt: new Date().toISOString()
+      }, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `2027-dashboard-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Backup file downloaded');
+    };
+
+    window.importBackupJSON = function(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.goals)) state.goals = parsed.goals;
+          if (Array.isArray(parsed.targets)) state.targets = parsed.targets;
+          if (parsed.metrics) state.metrics = { ...DEFAULT_METRICS, ...parsed.metrics };
+          if (Array.isArray(parsed.monthlyFinance) && parsed.monthlyFinance.length === 12) {
+            state.monthlyFinance = parsed.monthlyFinance;
+          }
+          persistState(true);
+          renderAll();
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Invalid backup file', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    };
+
+    // Toast feedback
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const color = type === 'error' ? 'bg-rose-600' : 'bg-obsidian';
+      el.className = `${color} text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2`;
+      el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>${message}`;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2200);
+    }
+
+    // Filtering helper
+    function getFilteredGoals(list = state.goals) {
+      return list.filter(g => {
+        const matchesPillar = state.pillarFilter === 'All' || g.pillar === state.pillarFilter;
+        const q = state.searchQuery.trim().toLowerCase();
+        const matchesSearch = !q ||
+          g.title.toLowerCase().includes(q) ||
+          (g.description || '').toLowerCase().includes(q) ||
+          (g.impactNote || '').toLowerCase().includes(q) ||
+          g.pillar.toLowerCase().includes(q);
+        return matchesPillar && matchesSearch;
+      });
+    }
+
+    // Weighted Score Helpers
+    function calcWeightedStats(goalsList) {
+      if (!goalsList.length) return { pct: 0, achievedImpact: 0, totalImpact: 0, completedCount: 0 };
+      let totalImpact = 0;
+      let achievedImpact = 0;
+      let completedCount = 0;
+      for (const g of goalsList) {
+        const imp = Number(g.impact) || 1;
+        const prog = Number(g.progress) || 0;
+        totalImpact += imp;
+        achievedImpact += imp * (prog / 100);
+        if (g.status === 'Completed' || prog >= 100) completedCount++;
+      }
+      return {
+        pct: totalImpact > 0 ? Math.round((achievedImpact / totalImpact) * 100) : 0,
+        achievedImpact: Math.round(achievedImpact * 10) / 10,
+        totalImpact,
+        completedCount
+      };
+    }
+
+    // Render Pillar Filter Pills
+    function renderPillarFilters() {
+      const container = document.getElementById('pillar-filters');
+      const pillars = ['All', 'Career & Education', 'Financial Health', 'Mental & Emotional Health', 'Relationships', 'Physical Health & Lifestyle'];
+      container.innerHTML = pillars.map(p => {
+        const active = state.pillarFilter === p;
+        const dot = p === 'All' ? '' : `<span class="w-1.5 h-1.5 rounded-full ${PILLAR_COLORS[p].dot}"></span>`;
+        return `<button onclick="setPillarFilter('${p}')" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border transition ${
+          active ? 'bg-obsidian text-white border-obsidian shadow-sm' : 'bg-white text-slate-600 border-borderSubtle hover:bg-canvas'
+        }">${dot}${p === 'Mental & Emotional Health' ? 'Mental Health' : p === 'Physical Health & Lifestyle' ? 'Physical & Lifestyle' : p}</button>`;
+      }).join('');
+    }
+
+    window.setPillarFilter = function(pillar) {
+      state.pillarFilter = pillar;
+      renderAll();
+    };
+
+    window.handleFilterChange = function() {
+      state.searchQuery = document.getElementById('search-input').value;
+      renderViewsOnly();
+    };
+
+    // Navigation switching
+    window.switchTab = function(tab) {
+      state.activeTab = tab;
+      ['overview', 'monthly', 'quarterly', 'targets'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      // Desktop pills
+      document.querySelectorAll('#desktop-nav .nav-pill').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = isActive
+          ? 'nav-pill px-4 py-1.5 rounded-full text-xs font-semibold transition-all bg-white text-obsidian shadow-sm'
+          : 'nav-pill px-4 py-1.5 rounded-full text-xs font-semibold transition-all text-slate-500 hover:text-obsidian';
+      });
+      // Mobile bottom nav
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.className = isActive
+          ? 'mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-obsidian'
+          : 'mobile-nav-btn flex flex-col items-center gap-0.5 px-3 py-1 rounded-xl text-slate-400';
+      });
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Quick inline metrics update
+    window.updateQuickMetric = function(key, val) {
+      const num = parseFloat(val);
+      if (isNaN(num)) return;
+      state.metrics[key] = num;
+      // Also keep matching measurable targets synced
+      if (key === 'monthlyIncome') {
+        const t = state.targets.find(x => x.id === 't-inc');
+        if (t) t.current = num;
+      } else if (key === 'monthlySavings') {
+        const t = state.targets.find(x => x.id === 't-msav');
+        if (t) t.current = num;
+      } else if (key === 'totalSavings') {
+        const t = state.targets.find(x => x.id === 't-tsav');
+        if (t) t.current = num;
+      } else if (key === 'emergencyMonths') {
+        const t = state.targets.find(x => x.id === 't-ef');
+        if (t) t.current = num;
+      } else if (key === 'screenTime') {
+        const t = state.targets.find(x => x.id === 't-scr');
+        if (t) t.current = num;
+      }
+      persistState();
+      renderKPIs();
+      renderCharts();
+      renderTargetsView();
+      showToast('Metric updated');
+    };
+
+    // Render KPI Row
+    function renderKPIs() {
+      const stats = calcWeightedStats(state.goals);
+      document.getElementById('hero-overall-pct').textContent = `${stats.pct}%`;
+      document.getElementById('hero-completed-pill').textContent = `${stats.completedCount}/${state.goals.length} done`;
+      document.getElementById('hero-impact-score').textContent = `${stats.achievedImpact} / ${stats.totalImpact} pts`;
+
+      // Update mini sparkline based on monthly progress
+      const mPcts = MONTHS.map((_, idx) => calcWeightedStats(state.goals.filter(g => g.month === idx)).pct);
+      const maxVal = Math.max(20, ...mPcts);
+      const points = mPcts.map((val, i) => {
+        const x = (i / 11) * 220;
+        const y = 38 - (val / maxVal) * 32;
+        return [x, y];
+      });
+      const linePath = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+      const areaPath = `${linePath} L220,44 L0,44 Z`;
+      document.getElementById('spark-line').setAttribute('d', linePath);
+      document.getElementById('spark-area').setAttribute('d', areaPath);
+
+      // Income KPI
+      const inc = Number(state.metrics.monthlyIncome) || 0;
+      document.getElementById('kpi-income-input').value = inc;
+      const incPct = Math.min(100, Math.round((inc / 17.5) * 100));
+      document.getElementById('kpi-income-bar').style.width = `${incPct}%`;
+      const incPill = document.getElementById('kpi-income-pill');
+      incPill.textContent = `${incPct}% of goal`;
+      incPill.className = inc >= 15
+        ? 'font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700'
+        : 'font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700';
+
+      // Savings KPI
+      document.getElementById('kpi-savings-input').value = Number(state.metrics.totalSavings) || 0;
+      document.getElementById('kpi-mosavings-input').value = Number(state.metrics.monthlySavings) || 0;
+      document.getElementById('kpi-ef-input').value = Number(state.metrics.emergencyMonths) || 0;
+
+      // Screen Time KPI
+      const scr = Number(state.metrics.screenTime) || 0;
+      document.getElementById('kpi-screen-input').value = scr;
+      const scrPill = document.getElementById('kpi-screen-pill');
+      const diff = Math.round((scr - 4.5) * 10) / 10;
+      if (diff <= 0) {
+        scrPill.textContent = 'On target!';
+        scrPill.className = 'font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+      } else {
+        scrPill.textContent = `-${diff}h to go`;
+        scrPill.className = 'font-semibold px-2 py-0.5 rounded-full bg-rose-50 text-rose-700';
+      }
+
+      // Fitness KPI
+      const fitStats = calcWeightedStats(state.goals.filter(g => g.pillar === 'Physical Health & Lifestyle'));
+      document.getElementById('kpi-fitness-pct').textContent = `${fitStats.pct}%`;
+    }
+
+    // Personal Dynamic Date Greeting
+    function updateGreetingBanner() {
+      const now = new Date();
+      const hour = now.getHours();
+      let timeGreeting = 'Hi';
+      if (hour < 12) timeGreeting = 'Good morning';
+      else if (hour < 18) timeGreeting = 'Good afternoon';
+      else timeGreeting = 'Good evening';
+
+      const dateStr = now.toLocaleDateString('en-US', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric'
+      });
+
+      const greetingEl = document.getElementById('greeting-text');
+      const dateEl = document.getElementById('greeting-date');
+      const badgeEl = document.getElementById('greeting-countdown-badge');
+      const clockEl = document.getElementById('greeting-clock');
+
+      if (greetingEl) greetingEl.textContent = `${timeGreeting}, Katrina — today is ${dateStr}`;
+      if (clockEl) {
+        clockEl.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      }
+
+      const year = now.getFullYear();
+      if (year < 2027) {
+        const target2027 = new Date(2027, 0, 1);
+        const diffDays = Math.ceil((target2027 - now) / (1000 * 60 * 60 * 24));
+        if (badgeEl) badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>${diffDays} day${diffDays === 1 ? '' : 's'} to 2027</span>`;
+        if (dateEl) dateEl.textContent = `Preparing your 2027 roadmap • Stability, Independence, Wellbeing & Expansion`;
+      } else if (year === 2027) {
+        const startOfYear = new Date(2027, 0, 1);
+        const dayOfYear = Math.floor((now - startOfYear) / (1000 * 60 * 60 * 24)) + 1;
+        const q = Math.floor(now.getMonth() / 3) + 1;
+        const monthName = FULL_MONTHS[now.getMonth()];
+        if (badgeEl) badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>Q${q} · ${monthName} 2027</span>`;
+        if (dateEl) dateEl.textContent = `Day ${dayOfYear} of 365 • Keep building momentum`;
+      } else {
+        if (badgeEl) badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-indigo-400"></span><span>2027 Archive</span>`;
+        if (dateEl) dateEl.textContent = `Reflecting on your 2027 milestones`;
+      }
+    }
+
+    // Confetti & Completion Celebration Engine
+    function triggerGoalCelebration(impactPoints, anchorRect = null) {
+      // Respect prefers-reduced-motion
+      const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Floating "+Impact pts" pill
+      const pill = document.createElement('div');
+      pill.className = 'floating-impact-pill px-3.5 py-1.5 rounded-full bg-obsidian text-white text-xs font-extrabold shadow-xl flex items-center gap-1.5 border border-emerald-400/40';
+      pill.innerHTML = `<span class="text-emerald-400">Completed!</span><span>+${impactPoints} pts ✨</span>`;
+      if (anchorRect) {
+        pill.style.left = `${Math.min(window.innerWidth - 90, Math.max(90, anchorRect.left + anchorRect.width / 2))}px`;
+        pill.style.top = `${Math.max(60, anchorRect.top)}px`;
+      } else {
+        pill.style.left = '50%';
+        pill.style.top = '28%';
+      }
+      document.body.appendChild(pill);
+      setTimeout(() => pill.remove(), 1450);
+
+      if (prefersReduced) return;
+
+      // Pulse rollup progress bars
+      document.querySelectorAll('.rollup-pulse-bar').forEach(el => {
+        el.classList.remove('animate-bar-pulse');
+        void el.offsetWidth;
+        el.classList.add('animate-bar-pulse');
+      });
+
+      // Lightweight Canvas Confetti Burst
+      const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const originX = anchorRect ? anchorRect.left + anchorRect.width / 2 : canvas.width / 2;
+      const originY = anchorRect ? anchorRect.top + anchorRect.height / 3 : canvas.height * 0.3;
+      const colors = ['#10B981', '#4F46E5', '#F59E0B', '#F43F5E', '#0EA5E9'];
+
+      const particles = Array.from({ length: 42 }, () => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 3 + Math.random() * 6;
+        return {
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3,
+          size: 4 + Math.random() * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 12,
+          life: 1
+        };
+      });
+
+      let frameId;
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22; // gravity
+          p.rotation += p.vr;
+          p.life -= 0.018;
+          if (p.life > 0) {
+            alive = true;
+            ctx.save();
+            ctx.globalAlpha = p.life;
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotation * Math.PI) / 180);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+            ctx.restore();
+          }
+        }
+        if (alive) {
+          frameId = requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          cancelAnimationFrame(frameId);
+        }
+      }
+      animateConfetti();
+    }
+
+    // Goal Card Component
+    function buildGoalCardHTML(g) {
+      const pStyle = PILLAR_COLORS[g.pillar] || PILLAR_COLORS['Career & Education'];
+      const sStyle = STATUS_STYLES[g.status] || STATUS_STYLES['Not Started'];
+      const isDone = g.status === 'Completed' || g.progress >= 100;
+
+      return `
+        <div id="goal-card-${g.id}" class="bento-card p-4 flex flex-col justify-between gap-3 group relative">
+          <div class="flex items-start gap-3">
+            <button type="button" onclick="event.stopPropagation(); toggleGoalComplete('${g.id}', this)" title="Mark complete"
+              class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition ${
+                isDone ? 'bg-emeraldBrand border-emeraldBrand text-white' : 'border-slate-300 hover:border-obsidian bg-white'
+              }">
+              ${isDone ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline class="checkmark-path checkmark-animate" points="20 6 9 17 4 12"/></svg>' : ''}
+            </button>
+            <div class="min-w-0 flex-1 cursor-pointer" onclick="openEditGoalDrawer('${g.id}')">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${pStyle.bg} ${pStyle.text}">${g.pillar.split(' ')[0]}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">${MONTHS[g.month]} • ${g.quarter}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-obsidian/5 text-obsidian">Impact ${g.impact}/10</span>
+              </div>
+              <h3 class="text-sm font-bold text-obsidian leading-snug group-hover:text-indigoBrand transition ${isDone ? 'line-through text-slate-400' : ''}">${g.title}</h3>
+              ${g.impactNote ? `<p class="text-[11px] font-medium text-emerald-700 mt-1 flex items-center gap-1"><span class="w-1 h-1 rounded-full bg-emerald-500"></span>${g.impactNote}</p>` : ''}
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-borderSubtle space-y-1.5">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="px-2 py-0.5 rounded-full font-semibold ${sStyle}">${g.status}</span>
+              <span class="font-bold text-obsidian tabular-nums">${g.progress}%</span>
+            </div>
+            <input type="range" min="0" max="100" step="5" value="${g.progress}"
+              onclick="event.stopPropagation()"
+              oninput="quickUpdateProgress('${g.id}', this.value)"
+              class="w-full fintech-slider" />
+          </div>
+        </div>
+      `;
+    }
+
+    // Inline Quick Actions
+    window.toggleGoalComplete = function(id, btnEl = null) {
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      const wasDone = g.status === 'Completed' || g.progress >= 100;
+      const rect = btnEl ? btnEl.getBoundingClientRect() : null;
+
+      if (wasDone) {
+        g.status = 'In Progress';
+        g.progress = 50;
+      } else {
+        g.status = 'Completed';
+        g.progress = 100;
+      }
+      persistState(true);
+      renderAll();
+
+      if (!wasDone) {
+        const card = document.getElementById(`goal-card-${id}`);
+        if (card) card.classList.add('animate-complete-pop');
+        triggerGoalCelebration(g.impact, rect);
+        showToast(`Goal completed! +${g.impact} impact pts 🎉`);
+      } else {
+        showToast('Marked in progress');
+      }
+    };
+
+    window.quickUpdateProgress = function(id, val) {
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      const wasDone = g.status === 'Completed' || g.progress >= 100;
+      const num = parseInt(val, 10);
+      g.progress = num;
+      if (num >= 100) g.status = 'Completed';
+      else if (num > 0 && g.status === 'Not Started') g.status = 'In Progress';
+      else if (num === 0) g.status = 'Not Started';
+      persistState();
+      renderKPIs();
+      renderThemesStrip();
+      renderCharts();
+      // Update text label directly without destroying slider drag focus
+      const lbl = event.target.previousElementSibling.querySelector('span:last-child');
+      if (lbl) lbl.textContent = `${num}%`;
+      const badge = event.target.previousElementSibling.querySelector('span:first-child');
+      if (badge) {
+        badge.textContent = g.status;
+        badge.className = `px-2 py-0.5 rounded-full font-semibold ${STATUS_STYLES[g.status]}`;
+      }
+      if (!wasDone && num >= 100) {
+        const card = document.getElementById(`goal-card-${id}`);
+        const rect = card ? card.getBoundingClientRect() : null;
+        if (card) card.classList.add('animate-complete-pop');
+        triggerGoalCelebration(g.impact, rect);
+      }
+    };
+
+    // Render Overview Focus List
+    function renderOverviewFocusList() {
+      const filtered = getFilteredGoals(state.goals)
+        .filter(g => g.impact >= 8)
+        .sort((a, b) => (a.status === 'Completed' ? 1 : -1) || b.impact - a.impact || a.month - b.month)
+        .slice(0, 6);
+      const container = document.getElementById('overview-focus-list');
+      if (!filtered.length) {
+        container.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">No high-impact goals match your current filter.</div>`;
+        return;
+      }
+      container.innerHTML = filtered.map(buildGoalCardHTML).join('');
+    }
+
+    // Render Monthly View
+    function renderMonthlyView() {
+      const selector = document.getElementById('month-selector');
+      selector.innerHTML = MONTHS.map((m, idx) => {
+        const mGoals = state.goals.filter(g => g.month === idx);
+        const mStats = calcWeightedStats(mGoals);
+        const active = state.selectedMonth === idx;
+        return `
+          <button onclick="selectMonth(${idx})" class="shrink-0 flex flex-col items-center px-4 py-2 rounded-xl transition min-w-[68px] ${
+            active ? 'bg-obsidian text-white shadow-sm' : 'text-slate-600 hover:bg-canvas'
+          }">
+            <span class="text-xs font-bold">${m}</span>
+            <span class="text-[10px] mt-0.5 ${active ? 'text-emerald-300' : 'text-slate-400'}">${mStats.pct}%</span>
+          </button>
+        `;
+      }).join('');
+
+      const q = state.selectedMonth < 3 ? 'Q1' : state.selectedMonth < 6 ? 'Q2' : state.selectedMonth < 9 ? 'Q3' : 'Q4';
+      const monthGoals = getFilteredGoals(state.goals.filter(g => g.month === state.selectedMonth));
+      const mStats = calcWeightedStats(monthGoals);
+
+      document.getElementById('monthly-title').textContent = `${FULL_MONTHS[state.selectedMonth]} 2027`;
+      document.getElementById('monthly-quarter-badge').textContent = `${q} • ${QUARTER_LABELS[q]}`;
+      document.getElementById('monthly-subtitle').textContent = `${monthGoals.length} goal${monthGoals.length === 1 ? '' : 's'} scheduled`;
+      document.getElementById('monthly-impact-text').textContent = `${mStats.achievedImpact} / ${mStats.totalImpact} pts`;
+      document.getElementById('monthly-ring-pct').textContent = `${mStats.pct}%`;
+      document.getElementById('monthly-ring-path').setAttribute('stroke-dasharray', `${mStats.pct}, 100`);
+
+      const grid = document.getElementById('monthly-goals-grid');
+      if (!monthGoals.length) {
+        grid.innerHTML = `<div class="col-span-full bento-card p-10 text-center text-sm text-slate-400">No goals found for ${FULL_MONTHS[state.selectedMonth]}. Click "+ Add Goal" to schedule one.</div>`;
+      } else {
+        grid.innerHTML = monthGoals.map(buildGoalCardHTML).join('');
+      }
+    }
+
+    window.selectMonth = function(idx) {
+      state.selectedMonth = idx;
+      renderMonthlyView();
+    };
+
+    // Render Quarterly View
+    function renderQuarterlyView() {
+      const quarters = ['Q1', 'Q2', 'Q3', 'Q4'];
+      const quarterMonthsMap = {
+        ALL: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+        Q1: [0, 1, 2],
+        Q2: [3, 4, 5],
+        Q3: [6, 7, 8],
+        Q4: [9, 10, 11]
+      };
+
+      const strip = document.getElementById('quarter-summary-strip');
+      strip.innerHTML = quarters.map(q => {
+        const qGoals = state.goals.filter(g => g.quarter === q);
+        const qStats = calcWeightedStats(qGoals);
+        const isActive = state.selectedQuarter === q;
+        return `
+          <button onclick="selectQuarter('${q}')" class="bento-card p-4 text-left transition ${isActive ? 'ring-2 ring-obsidian' : ''}">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-extrabold text-obsidian">${q} — ${QUARTER_LABELS[q]}</span>
+              <span class="text-xs font-bold text-emerald-600">${qStats.pct}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden mb-2">
+              <div class="rollup-pulse-bar h-full bg-emeraldBrand rounded-full transition-all duration-500" style="width:${qStats.pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span>${qStats.completedCount}/${qGoals.length} done</span>
+              <span class="font-semibold text-obsidian">${qStats.achievedImpact}/${qStats.totalImpact} pts</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Quarter Filter tabs
+      const tabs = document.getElementById('quarter-filter-tabs');
+      tabs.innerHTML = ['ALL', 'Q1', 'Q2', 'Q3', 'Q4'].map(q => `
+        <button onclick="selectQuarter('${q}')" class="shrink-0 px-4 py-1.5 rounded-full text-xs font-semibold transition ${
+          state.selectedQuarter === q ? 'bg-obsidian text-white shadow-sm' : 'bg-white border border-borderSubtle text-slate-600 hover:bg-canvas'
+        }">${q === 'ALL' ? 'All Quarters' : q + ' • ' + QUARTER_LABELS[q]}</button>
+      `).join('');
+
+      // Month Sub-Filter Pill Bar
+      const availableMonths = quarterMonthsMap[state.selectedQuarter] || quarterMonthsMap.ALL;
+      const monthSubBar = document.getElementById('quarter-month-subfilter');
+      const allLabel = state.selectedQuarter === 'ALL' ? 'All Months' : `All ${state.selectedQuarter}`;
+      monthSubBar.innerHTML = [
+        `<button onclick="selectQuarterMonth('ALL')" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold transition ${
+          state.selectedQuarterMonth === 'ALL' ? 'bg-indigoBrand text-white shadow-sm' : 'bg-canvas text-slate-600 hover:bg-slate-200/70'
+        }">${allLabel}</button>`,
+        ...availableMonths.map(mIdx => {
+          const active = state.selectedQuarterMonth === mIdx;
+          const mCount = state.goals.filter(g => g.month === mIdx).length;
+          return `<button onclick="selectQuarterMonth(${mIdx})" class="shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold transition ${
+            active ? 'bg-indigoBrand text-white shadow-sm' : 'bg-canvas text-slate-600 hover:bg-slate-200/70'
+          }">${FULL_MONTHS[mIdx]} <span class="opacity-70">(${mCount})</span></button>`;
+        })
+      ].join('');
+
+      // Sync sort dropdown
+      const sortSel = document.getElementById('quarter-sort-select');
+      if (sortSel) sortSel.value = state.quarterSort;
+
+      const container = document.getElementById('quarterly-goals-container');
+      const baseList = getFilteredGoals(state.goals.filter(g => {
+        const matchesQ = state.selectedQuarter === 'ALL' || g.quarter === state.selectedQuarter;
+        const matchesM = state.selectedQuarterMonth === 'ALL' || g.month === state.selectedQuarterMonth;
+        return matchesQ && matchesM;
+      }));
+
+      if (!baseList.length) {
+        container.innerHTML = `<div class="bento-card p-10 text-center text-sm text-slate-400">No goals match your current quarter/month filter.</div>`;
+        return;
+      }
+
+      if (state.quarterSort === 'month') {
+        const monthIndices = [...new Set(baseList.map(g => g.month))].sort((a, b) => a - b);
+        container.innerHTML = monthIndices.map(mIdx => {
+          const list = baseList.filter(g => g.month === mIdx);
+          const mStats = calcWeightedStats(list);
+          const qLabel = mIdx < 3 ? 'Q1' : mIdx < 6 ? 'Q2' : mIdx < 9 ? 'Q3' : 'Q4';
+          return `
+            <div class="space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-borderSubtle pb-2">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base font-bold text-obsidian">${FULL_MONTHS[mIdx]} 2027</h3>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigoBrand">${qLabel}</span>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="w-24 h-1.5 rounded-full bg-slate-200 overflow-hidden">
+                    <div class="rollup-pulse-bar h-full bg-emeraldBrand rounded-full transition-all duration-500" style="width:${mStats.pct}%"></div>
+                  </div>
+                  <span class="text-xs font-bold text-emerald-700">${mStats.pct}%</span>
+                  <span class="text-[11px] font-medium text-slate-500">${mStats.completedCount}/${list.length} done</span>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${list.map(buildGoalCardHTML).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else if (state.quarterSort === 'pillar') {
+        const pillars = [...new Set(baseList.map(g => g.pillar))];
+        container.innerHTML = pillars.map(p => {
+          const list = baseList.filter(g => g.pillar === p);
+          const pStats = calcWeightedStats(list);
+          return `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between border-b border-borderSubtle pb-2">
+                <h3 class="text-base font-bold text-obsidian">${p}</h3>
+                <span class="text-xs font-bold text-indigoBrand">${pStats.pct}% (${list.length})</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                ${list.map(buildGoalCardHTML).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const sorted = [...baseList];
+        if (state.quarterSort === 'impact') {
+          sorted.sort((a, b) => (b.impact - a.impact) || (a.month - b.month));
+        } else if (state.quarterSort === 'status') {
+          const order = { 'At Risk': 0, 'In Progress': 1, 'Not Started': 2, 'Completed': 3 };
+          sorted.sort((a, b) => ((order[a.status] ?? 2) - (order[b.status] ?? 2)) || (b.impact - a.impact));
+        }
+        container.innerHTML = `
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${sorted.map(buildGoalCardHTML).join('')}
+          </div>
+        `;
+      }
+    }
+
+    window.selectQuarter = function(q) {
+      state.selectedQuarter = q;
+      state.selectedQuarterMonth = 'ALL';
+      renderQuarterlyView();
+    };
+
+    window.selectQuarterMonth = function(m) {
+      state.selectedQuarterMonth = m;
+      renderQuarterlyView();
+    };
+
+    window.setQuarterSort = function(val) {
+      state.quarterSort = val;
+      renderQuarterlyView();
+    };
+
+    // Render Measurable Targets View
+    function renderTargetsView() {
+      const grid = document.getElementById('targets-grid');
+      grid.innerHTML = state.targets.map(t => {
+        let pct = 0;
+        if (t.type === 'number') {
+          if (t.inverse) {
+            pct = t.current <= t.target ? 100 : Math.max(0, Math.round(((10 - t.current) / (10 - t.target)) * 100));
+          } else {
+            pct = Math.min(100, Math.max(0, Math.round((Number(t.current) / Number(t.target)) * 100)));
+          }
+        } else {
+          pct = Number(t.progress) || 0;
+        }
+        return `
+          <div class="bento-card p-5 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-bold text-obsidian">${t.area}</span>
+                <span class="text-xs font-extrabold ${pct >= 100 ? 'text-emerald-600' : 'text-indigoBrand'}">${pct}%</span>
+              </div>
+              <p class="text-[11px] text-slate-500">${t.aspiration}</p>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full ${pct >= 100 ? 'bg-emeraldBrand' : 'bg-indigoBrand'} rounded-full transition-all duration-500" style="width:${pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              ${t.type === 'number' ? `
+                <div class="flex items-center gap-1.5 text-xs">
+                  <span class="text-slate-400">Current:</span>
+                  <input type="number" step="0.5" value="${t.current}" onchange="updateTargetVal('${t.id}', this.value)"
+                    class="w-16 px-2 py-1 text-xs font-bold bg-canvas border border-borderSubtle rounded-lg focus:outline-none" />
+                  <span class="text-slate-500 text-[11px]">${t.unit || ''}</span>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-400">Goal: ${t.target} ${t.unit || ''}</span>
+              ` : `
+                <input type="text" value="${t.current}" onchange="updateTargetVal('${t.id}', this.value)"
+                  class="flex-1 px-2.5 py-1 text-xs font-semibold bg-canvas border border-borderSubtle rounded-lg focus:outline-none" />
+                <input type="number" min="0" max="100" value="${pct}" onchange="updateTargetPct('${t.id}', this.value)"
+                  class="w-14 px-2 py-1 text-xs font-bold text-center bg-canvas border border-borderSubtle rounded-lg focus:outline-none" title="Progress %" />
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.updateTargetVal = function(id, val) {
+      const t = state.targets.find(x => x.id === id);
+      if (!t) return;
+      t.current = t.type === 'number' ? parseFloat(val) || 0 : val;
+      if (id === 't-inc') state.metrics.monthlyIncome = t.current;
+      if (id === 't-msav') state.metrics.monthlySavings = t.current;
+      if (id === 't-tsav') state.metrics.totalSavings = t.current;
+      if (id === 't-ef') state.metrics.emergencyMonths = t.current;
+      if (id === 't-scr') state.metrics.screenTime = t.current;
+      persistState();
+      renderKPIs();
+      renderTargetsView();
+      renderCharts();
+      showToast('Target updated');
+    };
+
+    window.updateTargetPct = function(id, val) {
+      const t = state.targets.find(x => x.id === id);
+      if (!t) return;
+      t.progress = Math.min(100, Math.max(0, parseInt(val, 10) || 0));
+      persistState();
+      renderTargetsView();
+    };
+
+    // Render 4-Theme Bottom Strip
+    function renderThemesStrip() {
+      const themes = [
+        { key: '01 Stability', desc: 'Employment, scholarship, predictable finances' },
+        { key: '02 Independence', desc: 'Savings, moving out, autonomous choices' },
+        { key: '03 Personal wellbeing', desc: 'Emotional resilience, boundaries, close circle' },
+        { key: '04 Expansion', desc: 'Global study, travel, high-upside career' }
+      ];
+      document.getElementById('themes-strip').innerHTML = themes.map(th => {
+        const list = state.goals.filter(g => g.theme === th.key);
+        const stats = calcWeightedStats(list);
+        return `
+          <div class="bento-card p-4">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-extrabold text-obsidian">${th.key}</span>
+              <span class="text-xs font-bold text-indigoBrand">${stats.pct}%</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mb-3">${th.desc}</p>
+            <div class="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden mb-1.5">
+              <div class="h-full bg-obsidian rounded-full transition-all duration-500" style="width:${stats.pct}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] font-semibold text-slate-400">
+              <span>${list.length} goals</span>
+              <span>${stats.achievedImpact}/${stats.totalImpact} impact pts</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Drawer Controls
+    window.openAddGoalDrawer = function() {
+      document.getElementById('drawer-title').textContent = 'Add New 2027 Goal';
+      document.getElementById('edit-goal-id').value = '';
+      document.getElementById('edit-title').value = '';
+      document.getElementById('edit-description').value = '';
+      document.getElementById('edit-pillar').value = state.pillarFilter !== 'All' ? state.pillarFilter : 'Career & Education';
+      document.getElementById('edit-theme').value = '01 Stability';
+      const defaultMonth = state.activeTab === 'monthly' ? state.selectedMonth : 0;
+      document.getElementById('edit-month').value = defaultMonth;
+      document.getElementById('edit-quarter').value = defaultMonth < 3 ? 'Q1' : defaultMonth < 6 ? 'Q2' : defaultMonth < 9 ? 'Q3' : 'Q4';
+      document.getElementById('edit-status').value = 'Not Started';
+      document.getElementById('edit-progress').value = 0;
+      document.getElementById('edit-progress-display').textContent = '0%';
+      document.getElementById('edit-impact').value = 8;
+      document.getElementById('edit-impact-display').textContent = '8';
+      document.getElementById('edit-impact-note').value = '';
+      document.getElementById('edit-metric-current').value = '';
+      document.getElementById('edit-metric-target').value = '';
+      document.getElementById('edit-metric-unit').value = '';
+      document.getElementById('delete-goal-btn').classList.add('hidden');
+      showDrawer();
+    };
+
+    window.openEditGoalDrawer = function(id) {
+      const g = state.goals.find(x => x.id === id);
+      if (!g) return;
+      document.getElementById('drawer-title').textContent = 'Edit Goal & Impact';
+      document.getElementById('edit-goal-id').value = g.id;
+      document.getElementById('edit-title').value = g.title;
+      document.getElementById('edit-description').value = g.description || '';
+      document.getElementById('edit-pillar').value = g.pillar;
+      document.getElementById('edit-theme').value = g.theme || '01 Stability';
+      document.getElementById('edit-quarter').value = g.quarter;
+      document.getElementById('edit-month').value = g.month;
+      document.getElementById('edit-status').value = g.status;
+      document.getElementById('edit-progress').value = g.progress;
+      document.getElementById('edit-progress-display').textContent = `${g.progress}%`;
+      document.getElementById('edit-impact').value = g.impact;
+      document.getElementById('edit-impact-display').textContent = g.impact;
+      document.getElementById('edit-impact-note').value = g.impactNote || '';
+      document.getElementById('edit-metric-current').value = g.metricCurrent ?? '';
+      document.getElementById('edit-metric-target').value = g.metricTarget ?? '';
+      document.getElementById('edit-metric-unit').value = g.metricUnit ?? '';
+      document.getElementById('delete-goal-btn').classList.remove('hidden');
+      showDrawer();
+    };
+
+    function showDrawer() {
+      const backdrop = document.getElementById('goal-drawer-backdrop');
+      const panel = document.getElementById('goal-drawer-panel');
+      backdrop.classList.remove('opacity-0', 'pointer-events-none');
+      panel.classList.remove('translate-x-full');
+    }
+
+    window.closeGoalDrawer = function() {
+      const backdrop = document.getElementById('goal-drawer-backdrop');
+      const panel = document.getElementById('goal-drawer-panel');
+      backdrop.classList.add('opacity-0', 'pointer-events-none');
+      panel.classList.add('translate-x-full');
+    };
+
+    window.syncMonthWithQuarter = function() {
+      const q = document.getElementById('edit-quarter').value;
+      const mEl = document.getElementById('edit-month');
+      const m = parseInt(mEl.value, 10);
+      if (q === 'Q1' && m > 2) mEl.value = 0;
+      if (q === 'Q2' && (m < 3 || m > 5)) mEl.value = 3;
+      if (q === 'Q3' && (m < 6 || m > 8)) mEl.value = 6;
+      if (q === 'Q4' && m < 9) mEl.value = 9;
+    };
+
+    window.syncProgressFromStatus = function() {
+      const st = document.getElementById('edit-status').value;
+      const progEl = document.getElementById('edit-progress');
+      if (st === 'Completed') progEl.value = 100;
+      else if (st === 'Not Started') progEl.value = 0;
+      document.getElementById('edit-progress-display').textContent = `${progEl.value}%`;
+    };
+
+    window.saveGoalFromDrawer = function(e) {
+      e.preventDefault();
+      const id = document.getElementById('edit-goal-id').value;
+      const prevGoal = id ? state.goals.find(x => x.id === id) : null;
+      const wasDone = prevGoal ? (prevGoal.status === 'Completed' || prevGoal.progress >= 100) : false;
+
+      const payload = {
+        id: id || 'g-' + Date.now(),
+        title: document.getElementById('edit-title').value.trim(),
+        description: document.getElementById('edit-description').value.trim(),
+        pillar: document.getElementById('edit-pillar').value,
+        theme: document.getElementById('edit-theme').value,
+        quarter: document.getElementById('edit-quarter').value,
+        month: parseInt(document.getElementById('edit-month').value, 10),
+        status: document.getElementById('edit-status').value,
+        progress: parseInt(document.getElementById('edit-progress').value, 10),
+        impact: parseInt(document.getElementById('edit-impact').value, 10),
+        impactNote: document.getElementById('edit-impact-note').value.trim(),
+        metricCurrent: document.getElementById('edit-metric-current').value !== '' ? parseFloat(document.getElementById('edit-metric-current').value) : null,
+        metricTarget: document.getElementById('edit-metric-target').value !== '' ? parseFloat(document.getElementById('edit-metric-target').value) : null,
+        metricUnit: document.getElementById('edit-metric-unit').value.trim()
+      };
+
+      if (payload.progress >= 100) payload.status = 'Completed';
+
+      if (id) {
+        const idx = state.goals.findIndex(x => x.id === id);
+        if (idx !== -1) state.goals[idx] = payload;
+      } else {
+        state.goals.push(payload);
+      }
+
+      const isNowDone = payload.status === 'Completed' || payload.progress >= 100;
+      persistState(true);
+      closeGoalDrawer();
+      renderAll();
+
+      if (!wasDone && isNowDone) {
+        const card = document.getElementById(`goal-card-${payload.id}`);
+        const rect = card ? card.getBoundingClientRect() : null;
+        if (card) card.classList.add('animate-complete-pop');
+        triggerGoalCelebration(payload.impact, rect);
+        showToast(`Goal completed! +${payload.impact} impact pts 🎉`);
+      } else {
+        showToast(id ? 'Goal updated' : 'New goal added');
+      }
+    };
+
+    window.deleteGoalFromDrawer = function() {
+      const id = document.getElementById('edit-goal-id').value;
+      if (!id) return;
+      state.goals = state.goals.filter(g => g.id !== id);
+      persistState(true);
+      closeGoalDrawer();
+      renderAll();
+      showToast('Goal removed');
+    };
+
+    // Render Charts
+    function renderCharts() {
+      // 1. Monthly-to-Quarterly Rollup Chart
+      const rollupEl = document.getElementById('rollupChart');
+      if (rollupEl) {
+        const monthlyPcts = MONTHS.map((_, idx) => calcWeightedStats(state.goals.filter(g => g.month === idx)).pct);
+        const quarterlyPcts = MONTHS.map((_, idx) => {
+          const q = idx < 3 ? 'Q1' : idx < 6 ? 'Q2' : idx < 9 ? 'Q3' : 'Q4';
+          return calcWeightedStats(state.goals.filter(g => g.quarter === q)).pct;
+        });
+
+        if (rollupChart) rollupChart.destroy();
+        rollupChart = new Chart(rollupEl, {
+          type: 'bar',
+          data: {
+            labels: MONTHS,
+            datasets: [
+              {
+                label: 'Monthly %',
+                data: monthlyPcts,
+                backgroundColor: '#111827',
+                borderRadius: 6,
+                barPercentage: 0.65
+              },
+              {
+                label: 'Quarterly Avg %',
+                data: quarterlyPcts,
+                type: 'line',
+                borderColor: '#10B981',
+                backgroundColor: 'rgba(16,185,129,0.1)',
+                borderWidth: 2.5,
+                tension: 0.3,
+                pointRadius: 3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, grid: { color: '#F1F5F9' }, ticks: { callback: v => v + '%' } },
+              x: { grid: { display: false } }
+            },
+            plugins: {
+              legend: { display: true, position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      // 2. Pillar Impact Balance Donut
+      const pillarEl = document.getElementById('pillarChart');
+      if (pillarEl) {
+        const pillars = Object.keys(PILLAR_COLORS);
+        const impactSums = pillars.map(p => state.goals.filter(g => g.pillar === p).reduce((s, g) => s + (Number(g.impact) || 1), 0));
+
+        if (pillarChart) pillarChart.destroy();
+        pillarChart = new Chart(pillarEl, {
+          type: 'doughnut',
+          data: {
+            labels: pillars.map(p => p.split(' ')[0]),
+            datasets: [{
+              data: impactSums,
+              backgroundColor: pillars.map(p => PILLAR_COLORS[p].hex),
+              borderWidth: 2,
+              borderColor: '#FFFFFF'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } }
+            }
+          }
+        });
+      }
+
+      // 3. Income & Savings Actuals Chart (no fake ramp-up)
+      const financeEl = document.getElementById('financeChart');
+      if (financeEl) {
+        const log = Array.isArray(state.monthlyFinance) && state.monthlyFinance.length === 12
+          ? state.monthlyFinance
+          : DEFAULT_MONTHLY_FINANCE;
+
+        const actualIncome = log.map(m => (m.income !== null && m.income !== '' && !isNaN(m.income)) ? Number(m.income) : null);
+
+        let runningTotal = 0;
+        let hasAnySavings = false;
+        const cumulativeSavings = log.map(m => {
+          if (m.savings !== null && m.savings !== '' && !isNaN(m.savings)) {
+            runningTotal += Number(m.savings);
+            hasAnySavings = true;
+            return Math.round(runningTotal * 10) / 10;
+          }
+          return null;
+        });
+
+        const incomeTargetLine = MONTHS.map(() => 17.5);
+        const savingsTargetLine = MONTHS.map(() => 40);
+
+        if (financeChart) financeChart.destroy();
+        financeChart = new Chart(financeEl, {
+          type: 'line',
+          data: {
+            labels: MONTHS,
+            datasets: [
+              {
+                label: 'Actual Income (Rp m)',
+                data: actualIncome,
+                borderColor: '#4F46E5',
+                backgroundColor: 'rgba(79,70,229,0.08)',
+                fill: true,
+                tension: 0.25,
+                borderWidth: 2.5,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                spanGaps: false
+              },
+              {
+                label: 'Cumulative Savings (Rp m)',
+                data: cumulativeSavings,
+                borderColor: '#10B981',
+                backgroundColor: 'rgba(16,185,129,0.08)',
+                fill: true,
+                tension: 0.25,
+                borderWidth: 2.5,
+                pointRadius: 4,
+                pointHoverRadius: 6,
+                spanGaps: false
+              },
+              {
+                label: 'Income Goal (Rp17.5m)',
+                data: incomeTargetLine,
+                borderColor: 'rgba(79,70,229,0.45)',
+                borderDash: [5, 5],
+                borderWidth: 1.5,
+                pointRadius: 0,
+                fill: false
+              },
+              {
+                label: 'Savings Goal (Rp40m)',
+                data: savingsTargetLine,
+                borderColor: 'rgba(16,185,129,0.45)',
+                borderDash: [5, 5],
+                borderWidth: 1.5,
+                pointRadius: 0,
+                fill: false
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                suggestedMax: hasAnySavings ? Math.max(45, Math.ceil(runningTotal * 1.1)) : 45,
+                grid: { color: '#F1F5F9' },
+                ticks: { callback: v => 'Rp' + v + 'm' }
+              },
+              x: { grid: { display: false } }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: ctx => ctx.parsed.y === null ? null : `${ctx.dataset.label}: Rp${ctx.parsed.y}m`
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderMonthlyFinanceLog() {
+      const container = document.getElementById('monthly-finance-log');
+      if (!container) return;
+      const log = Array.isArray(state.monthlyFinance) && state.monthlyFinance.length === 12
+        ? state.monthlyFinance
+        : DEFAULT_MONTHLY_FINANCE;
+
+      container.innerHTML = MONTHS.map((m, idx) => {
+        const entry = log[idx] || { income: null, savings: null };
+        const hasData = entry.income !== null || entry.savings !== null;
+        return `
+          <div class="rounded-xl p-2.5 border transition ${hasData ? 'bg-indigo-50/30 border-indigo-200/70' : 'bg-canvas border-borderSubtle'}">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] font-bold text-obsidian">${m}</span>
+              ${hasData ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>' : ''}
+            </div>
+            <div class="space-y-1.5">
+              <label class="flex items-center justify-between gap-1 text-[10px] text-slate-500">
+                <span>Inc</span>
+                <input type="number" step="0.5" min="0" placeholder="—"
+                  value="${entry.income !== null ? entry.income : ''}"
+                  onchange="updateMonthlyFinance(${idx}, 'income', this.value)"
+                  class="w-14 px-1.5 py-0.5 text-right text-[11px] font-semibold bg-white border border-borderSubtle rounded-md focus:outline-none focus:border-indigoBrand tabular-nums" />
+              </label>
+              <label class="flex items-center justify-between gap-1 text-[10px] text-slate-500">
+                <span>Sav</span>
+                <input type="number" step="0.5" min="0" placeholder="—"
+                  value="${entry.savings !== null ? entry.savings : ''}"
+                  onchange="updateMonthlyFinance(${idx}, 'savings', this.value)"
+                  class="w-14 px-1.5 py-0.5 text-right text-[11px] font-semibold bg-white border border-borderSubtle rounded-md focus:outline-none focus:border-emeraldBrand tabular-nums" />
+              </label>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.updateMonthlyFinance = function(monthIdx, field, rawVal) {
+      if (!Array.isArray(state.monthlyFinance) || state.monthlyFinance.length !== 12) {
+        state.monthlyFinance = structuredClone(DEFAULT_MONTHLY_FINANCE);
+      }
+      const trimmed = String(rawVal).trim();
+      state.monthlyFinance[monthIdx][field] = trimmed === '' ? null : (parseFloat(trimmed) || 0);
+
+      // Auto-sync KPI cards with latest logged actuals & cumulative total
+      const loggedIncomes = state.monthlyFinance.filter(m => m.income !== null);
+      if (loggedIncomes.length > 0) {
+        const latestInc = loggedIncomes[loggedIncomes.length - 1].income;
+        state.metrics.monthlyIncome = latestInc;
+        const tInc = state.targets.find(x => x.id === 't-inc');
+        if (tInc) tInc.current = latestInc;
+      }
+
+      const loggedSavings = state.monthlyFinance.filter(m => m.savings !== null);
+      if (loggedSavings.length > 0) {
+        const latestSav = loggedSavings[loggedSavings.length - 1].savings;
+        const totalSav = Math.round(loggedSavings.reduce((s, m) => s + Number(m.savings), 0) * 10) / 10;
+        state.metrics.monthlySavings = latestSav;
+        state.metrics.totalSavings = totalSav;
+        const tMsav = state.targets.find(x => x.id === 't-msav');
+        if (tMsav) tMsav.current = latestSav;
+        const tTsav = state.targets.find(x => x.id === 't-tsav');
+        if (tTsav) tTsav.current = totalSav;
+      }
+
+      persistState();
+      renderKPIs();
+      renderCharts();
+      renderMonthlyFinanceLog();
+      renderTargetsView();
+      showToast(`${MONTHS[monthIdx]} ${field} logged`);
+    };
+
+    window.clearMonthlyFinanceLog = function() {
+      state.monthlyFinance = structuredClone(DEFAULT_MONTHLY_FINANCE);
+      persistState();
+      renderCharts();
+      renderMonthlyFinanceLog();
+      showToast('Monthly log cleared');
+    };
+
+    function renderViewsOnly() {
+      if (state.activeTab === 'overview') {
+        renderOverviewFocusList();
+        renderMonthlyFinanceLog();
+      }
+      if (state.activeTab === 'monthly') renderMonthlyView();
+      if (state.activeTab === 'quarterly') renderQuarterlyView();
+      if (state.activeTab === 'targets') renderTargetsView();
+    }
+
+    function renderAll() {
+      renderPillarFilters();
+      renderKPIs();
+      renderViewsOnly();
+      renderCharts();
+      renderThemesStrip();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromLocal();
+      updateGreetingBanner();
+      setInterval(updateGreetingBanner, 30000);
+      renderAll();
+      initFirebase();
+    });
+  </script>
+</body>
+</html>
